@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.4.13</version>
+		<version>4.2.1</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>wo1261931780</groupId>
@@ -17,8 +17,12 @@
 		<java.version>25</java.version>
 		<maven.compiler.source>25</maven.compiler.source>
 		<maven.compiler.target>25</maven.compiler.target>
-		<lombok.version>1.18.46</lombok.version>
-	</properties>
+		<lombok.version>1.18.48</lombok.version>
+	
+		<jackson-2-bom.version>2.23.1</jackson-2-bom.version>
+		<jackson-bom.version>3.3.1</jackson-bom.version>
+		<netty.version>4.2.22.Final</netty.version>
+		<selenium.version>4.55.0</selenium.version></properties>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -33,7 +37,7 @@
 		<dependency>
 			<groupId>org.lionsoul</groupId>
 			<artifactId>ip2region</artifactId>
-			<version>2.7.0</version>
+			<version>3.3.8</version>
 		</dependency>
 
 	</dependencies>
@@ -43,6 +47,7 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
+			<version>3.16.0</version>
 				<configuration>
 					<annotationProcessorPaths>
 						<path>
@@ -73,6 +78,26 @@
 						<endWithNewline/>
 					</java>
 				</configuration>
+			</plugin>
+					<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-enforcer-plugin</artifactId>
+				<version>3.7.0</version>
+				<executions>
+					<execution>
+						<id>check-dependency-convergence</id>
+						<phase>validate</phase>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<dependencyConvergence />
+								<requireUpperBoundDeps />
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>

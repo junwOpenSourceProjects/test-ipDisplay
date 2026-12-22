@@ -1,6 +1,7 @@
 package wo1261931780.JOSPipDisplay.demo;
 
 import org.lionsoul.ip2region.xdb.Searcher;
+import org.lionsoul.ip2region.xdb.Version;
 
 import java.util.concurrent.TimeUnit;
 
@@ -21,7 +22,7 @@ public class testIp {
 		// 上面这个文件必须存在，用来解析，也是作为数据库的来源
 		Searcher searcher = null;
 		try {
-			searcher = Searcher.newWithFileOnly(dbPath);
+			searcher = Searcher.newWithFileOnly(Version.IPv4, dbPath);
 		} catch (Exception e) {
 			System.out.printf("failed to create searcher with `%s`: %s\n", dbPath, e);
 			return;
