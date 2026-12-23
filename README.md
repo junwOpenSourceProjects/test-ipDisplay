@@ -1,7 +1,7 @@
 # 🌍 JOSP-IPDisplay - IP地址地理位置查询工具
 
-![Java](https://img.shields.io/badge/Java-17+-orange?logo=java)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.3-brightgreen?logo=springboot)
+![Java](https://img.shields.io/badge/Java-25-orange?logo=java)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.1-brightgreen?logo=springboot)
 ![ip2region](https://img.shields.io/badge/ip2region-2.7.0-blue)
 ![License](https://img.shields.io/badge/License-AGPL--3.0-blue)
 
@@ -70,7 +70,7 @@ graph TB
 
 ### 环境要求
 
-- JDK 17+
+- JDK 25
 - Node.js 16+
 - MySQL 8.0+
 - Redis 6.0+
