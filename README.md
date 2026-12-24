@@ -1,288 +1,126 @@
-# 🌍 JOSP-IPDisplay - IP地址地理位置查询工具
+# 🌍 JOSP-IPDisplay - IP 地址地理位置查询工具
 
 ![Java](https://img.shields.io/badge/Java-25-orange?logo=java)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.1-brightgreen?logo=springboot)
-![ip2region](https://img.shields.io/badge/ip2region-2.7.0-blue)
-![License](https://img.shields.io/badge/License-AGPL--3.0-blue)
+![ip2region](https://img.shields.io/badge/ip2region-3.3.8-blue)
+![License](https://img.shields.io/badge/License-MIT-blue)
 
 ## 📖 项目简介
 
-JOSP-IPDisplay是一个基于ip2region库的IP地址地理位置查询工具,提供离线IP地址定位功能。支持通过IP地址查询国家、省份、城市、运营商等信息,查询速度快(微秒级),准确度高。
-
-**核心功能**:
-- 离线IP地理位置查询(无需联网)
-- 支持国家、省份、城市、运营商信息查询
-- 微秒级查询速度
-- 基于ip2region开源库
-
-## 🏗️ 系统架构
-
-```mermaid
-graph TB
-    subgraph "前端展示"
-        WebUI[Web界面]
-        Dashboard[数据看板]
-        MapView[地图视图]
-    end
-    
-    subgraph "API层"
-        IPController[IP查询API]
-        StatsController[统计API]
-        GeoController[地理API]
-    end
-    
-    subgraph "业务层"
-        IPService[IP服务]
-        GeoService[地理位置服务]
-        StatsService[统计服务]
-    end
-    
-    subgraph "数据层"
-        MySQL[(MySQL数据库)]
-        Redis[Redis缓存]
-        GeoDB[(GeoIP数据库)]
-    end
-    
-    subgraph "外部服务"
-        IPApi[IP查询API]
-        MapAPI[地图API]
-    end
-    
-    WebUI --> IPController
-    Dashboard --> StatsController
-    MapView --> GeoController
-    
-    IPController --> IPService
-    StatsController --> StatsService
-    GeoController --> GeoService
-    
-    IPService --> MySQL
-    IPService --> Redis
-    IPService --> GeoDB
-    
-    GeoService --> MapAPI
-    IPService --> IPApi
-    
-    StatsService --> MySQL
-```
-
-## 🚀 快速开始
-
-### 环境要求
-
-- JDK 25
-- Node.js 16+
-- MySQL 8.0+
-- Redis 6.0+
-
-### 安装步骤
-
-```bash
-# 1. 克隆项目
-git clone https://github.com/yourusername/JOSP-ipDisplay.git
-
-# 2. 后端配置
-cd JOSP-ipDisplay/backend
-mvn clean install
-mvn spring-boot:run
-
-# 3. 前端配置
-cd ../frontend
-npm install
-npm run dev
-```
+基于 [ip2region](https://github.com/lionsoul2014/ip2region) 离线库（xdb）的 IPv4 地理位置查询服务，提供命令行演示与 Spring Web REST 接口，支持查询国家、区域、省份、城市、运营商信息，查询过程无需联网。
 
 ## 🛠️ 技术栈
 
 | 技术 | 版本 | 说明 |
 |------|------|------|
-| Spring Boot | 3.x | 后端框架 |
-| Vue.js | 3.x | 前端框架 |
-| MaxMind GeoIP | - | IP地理位置库 |
-| MySQL | 8.0+ | 数据库 |
-| Redis | 6.0+ | 缓存 |
+| Java | 25 | 编程语言 |
+| Spring Boot | 4.2.1 | Web 框架（`spring-boot-starter-web`） |
+| ip2region | 3.3.8 | 离线 IP 库 |
+| SLF4J + Logback | Spring Boot 默认 | 日志 |
+
+## 📦 离线库文件获取与放置
+
+`ip2region.xdb` 体积约 10.6MB，**不纳入版本控制**（`.gitignore` 已忽略 `*.xdb`），克隆仓库后需自行下载并按以下路径放置：
+
+```
+src/main/java/wo1261931780/JOSPipDisplay/demo/ip2region.xdb
+```
+
+从 ip2region 官方仓库下载（IPv4 离线库，需与 ip2region 3.x 兼容）：
+
+```bash
+curl -L -o src/main/java/wo1261931780/JOSPipDisplay/demo/ip2region.xdb \
+  https://github.com/lionsoul2014/ip2region/raw/master/data/ip2region.xdb
+```
+
+也可从 [ip2region Releases](https://github.com/lionsoul2014/ip2region/releases) 下载后改名放置。如需放到其他位置，修改 `src/main/resources/application.properties` 中的 `ip2region.xdb-path` 即可：
+
+```properties
+ip2region.xdb-path=src/main/java/wo1261931780/JOSPipDisplay/demo/ip2region.xdb
+```
+
+> 离线库在首次查询时懒加载到内存，文件缺失不会阻止应用启动；查询时会返回 HTTP 503 并在错误信息中提示文件路径。
+
+## 🚀 快速开始
+
+```bash
+# 运行 Web 服务（默认端口 8080）
+mvn spring-boot:run
+
+# 或运行命令行演示（可传 IP 参数）
+mvn -q compile
+mvn -q org.codehaus.mojo:exec-maven-plugin:3.5.0:java \
+  -Dexec.mainClass=wo1261931780.JOSPipDisplay.demo.testIp \
+  -Dexec.args="74.48.4.5"
+```
+
+## 🔌 REST API
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/api/ip/{ip}` | 路径参数查询，例如 `/api/ip/74.48.4.5` |
+| GET | `/api/ip/query?ip={ip}` | 查询参数查询，例如 `/api/ip/query?ip=74.48.4.5` |
+
+成功响应（200）：
+
+```bash
+curl http://localhost:8080/api/ip/74.48.4.5
+```
+
+```json
+{
+  "ip": "74.48.4.5",
+  "country": "加拿大",
+  "area": "",
+  "province": "安大略",
+  "city": "多伦多",
+  "isp": "Telus",
+  "raw": "加拿大|0|安大略|多伦多|Telus"
+}
+```
+
+错误响应：
+
+| HTTP 状态码 | 场景 | 响应示例 |
+|-------------|------|----------|
+| 400 | IP 为空、格式非法（仅支持 IPv4）或缺少 `ip` 参数 | `{"error":"IP 地址格式不合法，仅支持 IPv4: not-an-ip"}` |
+| 503 | 离线库文件缺失或加载失败 | `{"error":"IP 数据库文件不存在: ..."}` |
+| 500 | 查询过程出现未预期异常 | `{"error":"查询 IP 失败: ..."}` |
+
+## 🧪 运行测试
+
+```bash
+mvn -q test
+```
+
+测试全部为纯单元测试 / MockMvc standalone 测试（Mock 查询服务），**不依赖真实 `ip2region.xdb` 文件，也不访问外部网络**，覆盖：
+
+- `IpControllerTest`：合法 IP 查询结果、非法/越界/空白 IP、缺少参数、离线库缺失（503）、服务异常映射
+- `IpValidatorTest`：IPv4 合法性校验
+- `IpLocationTest`：ip2region region 字符串解析
+- `Ip2RegionServiceTest`：非法 IP 拦截、离线库文件缺失处理
 
 ## 📁 项目结构
 
 ```
-JOSP-ipDisplay/
-├── backend/
-│   ├── src/main/java/com/josp/ipdisplay/
-│   │   ├── controller/
-│   │   ├── service/
-│   │   ├── mapper/
-│   │   └── entity/
-│   └── pom.xml
-├── frontend/
-│   ├── src/
-│   │   ├── views/
-│   │   ├── components/
-│   │   └── api/
-│   └── package.json
-└── README.md
+test-ipDisplay/
+├── src/main/java/wo1261931780/JOSPipDisplay/
+│   ├── JospIpDisplayApplication.java      # Spring Boot 启动类
+│   ├── domain/IpLocation.java             # 查询结果模型 + region 解析
+│   ├── service/
+│   │   ├── IpQueryService.java            # 查询服务接口
+│   │   ├── Ip2RegionService.java          # ip2region 离线库实现（懒加载）
+│   │   └── IpDataUnavailableException.java
+│   ├── util/IpValidator.java              # IPv4 格式校验
+│   ├── web/IpController.java              # REST 接口与异常映射
+│   └── demo/
+│       ├── testIp.java                    # 命令行演示
+│       └── ip2region.xdb                  # 本地离线库（不入库，按上文下载）
+├── src/main/resources/application.properties
+├── src/test/java/wo1261931780/JOSPipDisplay/  # 单元测试与 MockMvc 测试
+└── pom.xml
 ```
-
-## 🔑 核心功能
-
-### IP查询
-
-```java
-@RestController
-@RequestMapping("/api/ip")
-public class IPController {
-    
-    @Autowired
-    private IPService ipService;
-    
-    @GetMapping("/query")
-    public Result<IPInfo> queryIP(@RequestParam String ip) {
-        return Result.success(ipService.queryIPInfo(ip));
-    }
-    
-    @GetMapping("/my")
-    public Result<IPInfo> getMyIP(HttpServletRequest request) {
-        String ip = getClientIP(request);
-        return Result.success(ipService.queryIPInfo(ip));
-    }
-}
-```
-
-### 地理位置查询
-
-```java
-@Service
-public class GeoService {
-    
-    @Autowired
-    private GeoIPDatabase geoDatabase;
-    
-    public GeoLocation getGeoLocation(String ip) {
-        // 查询地理位置信息
-        GeoLocation location = geoDatabase.lookup(ip);
-        
-        return GeoLocation.builder()
-            .country(location.getCountry())
-            .province(location.getProvince())
-            .city(location.getCity())
-            .latitude(location.getLatitude())
-            .longitude(location.getLongitude())
-            .build();
-    }
-}
-```
-
-### 访问统计
-
-```java
-@Service
-public class StatsService {
-    
-    @Autowired
-    private StatsMapper statsMapper;
-    
-    public void recordVisit(String ip, String page) {
-        VisitRecord record = new VisitRecord();
-        record.setIp(ip);
-        record.setPage(page);
-        record.setVisitTime(LocalDateTime.now());
-        
-        statsMapper.insert(record);
-    }
-    
-    public VisitStats getStats(LocalDate startDate, LocalDate endDate) {
-        return VisitStats.builder()
-            .totalVisits(statsMapper.countVisits(startDate, endDate))
-            .uniqueVisitors(statsMapper.countUniqueIPs(startDate, endDate))
-            .topCountries(statsMapper.getTopCountries(startDate, endDate))
-            .topCities(statsMapper.getTopCities(startDate, endDate))
-            .build();
-    }
-}
-```
-
-## 📊 数据可视化
-
-```vue
-<template>
-  <div class="ip-dashboard">
-    <el-row :gutter="20">
-      <el-col :span="12">
-        <el-card>
-          <h3>访问地域分布</h3>
-          <div ref="mapChart" style="height: 400px"></div>
-        </el-card>
-      </el-col>
-      <el-col :span="12">
-        <el-card>
-          <h3>访问趋势</h3>
-          <div ref="lineChart" style="height: 400px"></div>
-        </el-card>
-      </el-col>
-    </el-row>
-  </div>
-</template>
-
-<script setup>
-import * as echarts from 'echarts'
-
-// 初始化地图图表
-const initMapChart = () => {
-  const chart = echarts.init(mapChart.value)
-  chart.setOption({
-    series: [{
-      type: 'map',
-      map: 'china',
-      data: visitData
-    }]
-  })
-}
-</script>
-```
-
-## 📊 API文档
-
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| IP查询 | GET | /api/ip/query | 查询IP信息 |
-| 我的IP | GET | /api/ip/my | 获取当前IP |
-| 访问统计 | GET | /api/stats | 获取统计数据 |
-| 地域分布 | GET | /api/geo/distribution | 获取地域分布 |
-
-## 🎯 核心特性
-
-- **精准定位**: 基于MaxMind GeoIP数据库的精准地理位置查询
-- **实时统计**: 实时访问数据统计和分析
-- **可视化展示**: 地图和图表形式展示访问分布
-- **高性能**: Redis缓存提升查询性能
-- **API接口**: 提供标准的RESTful API
-
-## 📝 更新日志
-
-### v1.0.0 (2024-01-01)
-- ✨ 初始版本发布
-- ✨ 实现IP查询功能
-- ✨ 实现地理位置定位
-- ✨ 实现访问统计
-- ✨ 实现数据可视化
-
-## 👥 贡献指南
-
-欢迎贡献代码!请遵循以下步骤:
-
-1. Fork本仓库
-2. 创建特性分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
-5. 提交Pull Request
 
 ## 📄 许可证
 
-本项目采用 MIT 许可证 - 查看 [LICENSE](LICENSE) 文件了解详情
-
-## 📮 联系方式
-
-项目维护者: JOSP Team
-
----
-
-⭐ 如果这个项目对你有帮助,欢迎Star支持!
+本项目采用 MIT 许可证 - 查看 [LICENSE](LICENSE) 文件了解详情。

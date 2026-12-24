@@ -1,3 +1,6 @@
+# ip2region 离线库文件（体积较大，不纳入版本控制，按 README 自行下载）
+*.xdb
+
 # 项目编译产物
 target/
 
